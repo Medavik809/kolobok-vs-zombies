@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Колобок vs Zombies — 6.0</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:system-ui,Arial,sans-serif;touch-action:none;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+#game{display:block;width:100vw;height:100vh;height:100dvh;background:#18251d;touch-action:none}
+#hud{position:absolute;inset:0;pointer-events:none}
+.panel{background:#101820df;border:1px solid #ffffff35;border-radius:14px;padding:9px 12px;box-shadow:0 4px 16px #0007}
+#stats{position:absolute;top:10px;left:10px;display:flex;gap:7px;flex-wrap:wrap;font-size:13px}
+#pause{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));pointer-events:auto;border:0;border-radius:12px;background:#ffffffdf;color:#17212b;font-size:21px;width:44px;height:42px}
+#message{position:absolute;top:24%;left:50%;transform:translateX(-50%);font-size:clamp(25px,6vw,48px);font-weight:1000;text-align:center;text-shadow:0 4px 12px #000;white-space:nowrap;opacity:0;transition:opacity .2s}
+#controls{position:absolute;inset:0;pointer-events:none}
+.stick{position:absolute;width:118px;height:118px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff65;pointer-events:auto;touch-action:none}
+.stick .nub{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:#ffffffa8;border:2px solid #fff;box-shadow:0 3px 8px #0008}
+#moveStick{left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom))}#aimStick{right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom))}
+.action{position:absolute;pointer-events:auto;touch-action:none;border:2px solid #ffffffa8;border-radius:50%;font-weight:900;color:#fff;text-shadow:0 2px 3px #000;box-shadow:0 4px 12px #0008}
+#fire{right:max(48px,calc(env(safe-area-inset-right) + 48px));bottom:max(166px,calc(env(safe-area-inset-bottom) + 166px));width:76px;height:76px;background:#c43a30e8;font-size:15px}
+#reload{right:max(138px,calc(env(safe-area-inset-right) + 138px));bottom:max(166px,calc(env(safe-area-inset-bottom) + 166px));width:58px;height:58px;background:#3e789de8;font-size:12px}
+#grenade{right:max(148px,calc(env(safe-area-inset-right) + 148px));bottom:max(94px,calc(env(safe-area-inset-bottom) + 94px));width:52px;height:52px;background:#8b6a2ce8;font-size:11px}
+#molotov{right:max(208px,calc(env(safe-area-inset-right) + 208px));bottom:max(94px,calc(env(safe-area-inset-bottom) + 94px));width:52px;height:52px;background:#a94b2ce8;font-size:10px}
+#medkit{right:max(78px,calc(env(safe-area-inset-right) + 78px));bottom:max(82px,calc(env(safe-area-inset-bottom) + 82px));width:52px;height:52px;background:#278653e8;font-size:11px}
+#magic{left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));width:66px;height:66px;background:#6550b8e8;font-size:11px;display:none}
+#ammo{position:absolute;right:15px;top:62px;font-weight:900;font-size:16px;text-shadow:0 2px 4px #000}
+#overlay{position:absolute;inset:0;background:#071018d9;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.card{width:min(520px,96vw);max-height:94dvh;overflow:auto;background:linear-gradient(145deg,#263a39,#14232b);border:1px solid #ffffff40;border-radius:22px;padding:22px;box-shadow:0 15px 50px #000b;text-align:center}
+h1{font-size:clamp(25px,6vw,38px);line-height:1.05;margin:4px 0 8px;color:#ffe08a;text-shadow:0 3px 0 #754b20}
+h2{margin:8px 0 14px}p{color:#d8e5e3}
+button.menuBtn{width:100%;padding:13px;margin:6px 0;border:0;border-radius:12px;background:linear-gradient(#f7c95d,#dc9138);color:#2c2115;font-size:17px;font-weight:900}
+button.secondary{background:linear-gradient(#92c8d8,#46899c);color:#10232b}
+button:disabled{opacity:.42}
+.shopGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shopGrid button.menuBtn{font-size:14px;padding:9px 5px;margin:2px 0}
+.shopItem{background:#ffffff13;border:1px solid #ffffff30;border-radius:12px;padding:10px;text-align:left;font-size:13px}
+.shopItem b{display:block;font-size:15px;color:#ffe08a;margin-bottom:3px}
+.shopItem button{width:100%;margin-top:7px;border:0;border-radius:8px;padding:8px;font-weight:800;background:#eab64d;color:#251b0c}
+#back{margin-top:12px}
+.small{font-size:12px;color:#b9ccca}
+@media(min-width:800px){.stick{width:130px;height:130px}.stick .nub{left:38px;top:38px}}
+@media (hover:hover) and (pointer:fine) and (min-width:700px){
+ #moveStick,#aimStick,#fire,#reload,#grenade,#molotov,#medkit{display:none!important}
+ #magic{left:18px;transform:none;bottom:18px}
+ #hud{pointer-events:none}
+ #pause,#soundToggle,#magic{pointer-events:auto}
+}
+@media(max-width:520px){
+ #stats{top:max(7px,env(safe-area-inset-top));left:max(7px,env(safe-area-inset-left));gap:4px;font-size:11px}
+ .panel{padding:7px 8px;border-radius:10px}
+ #ammo{top:58px;right:9px;font-size:14px}
+ #soundToggle{top:100px!important;right:9px!important}
+ .card{padding:16px;max-height:92vh;max-height:92dvh}
+ .shopGrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div id="stats">
+  <div class="panel">❤️ <span id="hp">100</span></div>
+  <div class="panel">🛡️ <span id="armor">0</span></div>
+  <div class="panel">🌊 <span id="wave">0/15</span></div>
+  <div class="panel">💰 <span id="money">0</span></div>
+  <div class="panel">☠️ <span id="kills">0</span></div>
+ </div>
+ <button id="pause">Ⅱ</button>
+ <div id="message"></div><div id="ammo">🔫 12 / 12</div><button id="soundToggle" style="position:absolute;right:12px;top:112px;pointer-events:auto;border:0;border-radius:10px;padding:7px;background:#ffffffdf;color:#17212b;font-weight:800">🔊 Звук</button>
+ <div id="controls">
+  <div class="stick" id="moveStick"><div class="nub"></div></div>
+  <div class="stick" id="aimStick"><div class="nub"></div></div>
+  <button class="action" id="fire">ОГОНЬ</button>
+  <button class="action" id="reload">↻<br>ЗАРЯД</button>
+  <button class="action" id="grenade">💣<br><span id="grenCount">0</span></button>
+  <button class="action" id="molotov">🔥<br><span id="molotovCount">0</span></button>
+  <button class="action" id="medkit">✚<br><span id="medCount">0</span></button>
+  <button class="action" id="magic">✨<br>МАГИЯ</button>
+ </div>
+</div>
+<div id="overlay"><div class="card" id="card"></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,(matchMedia('(pointer:coarse)').matches?1.5:2));
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,(matchMedia('(pointer:coarse)').matches?1.5:2));canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const weapons={
+ pistol:{name:'Пистолет',price:0,damage:25,rate:380,mag:12,spread:0.035,shots:1,desc:'Надёжное стартовое оружие.'},
+ smg:{name:'Пистолет-пулемёт',price:350,damage:12,rate:105,mag:32,spread:0.09,shots:1,desc:'Очень высокая скорострельность.'},
+ shotgun:{name:'Дробовик',price:500,damage:17,rate:720,mag:6,spread:0.42,shots:7,desc:'Семь дробин за один выстрел.'},
+ rifle:{name:'Автомат',price:700,damage:22,rate:190,mag:24,spread:0.055,shots:1,desc:'Быстрые точные выстрелы.'},
+ laser:{name:'Лазерная пушка',price:1500,damage:42,rate:360,mag:35,spread:0.015,shots:1,reload:1350,desc:'Самое мощное оружие. Голубые энергетические пули.'}
+};
+let state='menu',player,zombies=[],bullets=[],particles=[],grenades=[],fireZones=[],molotovCount=0,bossProjectiles=[],enemyProjectiles=[],boss=null,robot=null,skin='classic',soundOn=true,audioCtx=null,wave=0,kills=0,money=0,ammo=12,reloading=false,lastShot=0,grenadeCount=0,medkits=0,armor=0,armorMax=0,weapon='pistol',owned=['pistol'],lastSave=null,spawnLeft=0,spawnTimer=0,intermission=0,aimAngle=0,scaredUntil=0,recoil=0,shake=0,magicOwned=[],magicEquipped='',magicCooldown=0,magicDuration=0,rapidUntil=0,robotUpgrade={hp:0,damage:0};
+const saveKey='kolobokZombieSave_v6';let maxUnlockedWave=1;
+const magicData={storm:{name:'Магический шквал',price:400,desc:'Стреляет во все стороны 1,5 секунды. Перезарядка 10 секунд.'},charge:{name:'Большой заряд',price:550,desc:'Мощный широкий энергетический снаряд. Перезарядка 8 секунд.'},rapid:{name:'Ускоренная стрельба',price:450,desc:'Ускоряет стрельбу на 3 секунды. Перезарядка 6 секунд.'}};
+const skinData={classic:{name:'Классический',price:0,color:'#e8b94d',desc:'Без особых способностей.'},ice:{name:'Ледяной',price:300,color:'#8bdcf2',desc:'При касании замедляет зомби на 2,3 секунды.'},stone:{name:'Каменный',price:400,color:'#92999e',desc:'Дополнительная броня, но скорость ниже.'},fire:{name:'Огненный',price:450,color:'#f08a38',desc:'При касании наносит зомби небольшой урон.'}};let ownedSkins=['classic'];
+function fresh(){return {x:0,y:0,r:19,hp:100,maxHp:100,angle:0,weapon:'pistol'}}
+function save(){const data={wave,kills,money,player,ammo,grenadeCount,molotovCount,medkits,armor,armorMax,weapon,owned,spawnLeft,intermission,skin,ownedSkins,magicOwned,magicEquipped,robotUpgrade,maxUnlockedWave,robot:robot?{hp:robot.hp,maxHp:robot.maxHp,ammo:robot.ammo}:null};try{localStorage.setItem(saveKey,JSON.stringify(data))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(saveKey)||localStorage.getItem('kolobokZombieSave_v5')||localStorage.getItem('kolobokZombieSave_v4')||localStorage.getItem('kolobokZombieSave_v3')||localStorage.getItem('kolobokZombieSave_v2')||'null')}catch(e){return null}}
+function applySave(s){maxUnlockedWave=Math.max(1,s.maxUnlockedWave||s.wave||1);molotovCount=s.molotovCount||0;skin=s.skin||'classic';ownedSkins=s.ownedSkins||['classic'];magicOwned=s.magicOwned||[];magicEquipped=s.magicEquipped||'';robotUpgrade=s.robotUpgrade||{hp:0,damage:0};robot=s.robot?{x:player?.x||0,y:player?.y||0,r:13,hp:s.robot.hp,maxHp:s.robot.maxHp,ammo:s.robot.ammo??25,shot:0,reload:0}:null;wave=s.wave||0;kills=s.kills||0;money=s.money||0;player=Object.assign(fresh(),s.player||{});if(robot){robot.x=player.x-42;robot.y=player.y+35}ammo=s.ammo??12;grenadeCount=s.grenadeCount||0;medkits=s.medkits||0;armor=s.armor||0;armorMax=s.armorMax||0;weapon=s.weapon||'pistol';owned=s.owned||['pistol'];spawnLeft=s.spawnLeft||0;intermission=s.intermission||0;zombies=[];bullets=[];particles=[];boss=null;bossProjectiles=[];state='playing';startWave(wave||1)}
+function startNew(){maxUnlockedWave=1;molotovCount=0;fireZones=[];skin='classic';ownedSkins=['classic'];magicOwned=[];magicEquipped='';magicCooldown=0;magicDuration=0;rapidUntil=0;robotUpgrade={hp:0,damage:0};robot=null;enemyProjectiles=[];boss=null;bossProjectiles=[];wave=0;kills=0;money=0;player=fresh();ammo=12;grenadeCount=0;medkits=0;armor=0;armorMax=0;weapon='pistol';owned=['pistol'];zombies=[];bullets=[];particles=[];startWave(1);state='playing';save()}
+function startWave(n){wave=n;maxUnlockedWave=Math.max(maxUnlockedWave,n);boss=null;bossProjectiles=[];enemyProjectiles=[];fireZones=[];spawnLeft=(n===15||n===30)?0:6+n*2;spawnTimer=0;intermission=0;if(n===15||n===30){spawnBoss();showMessage(n===15?'БОСС!':'ФИНАЛЬНЫЙ БОСС С МЕЧОМ!',2600)}else{showMessage('ВОЛНА '+wave+' / 30',1700);if(n===10){for(let i=0;i<4;i++)spawnShooter()}if(n===20){for(let i=0;i<7;i++)spawnShooter();for(let i=0;i<4;i++)spawnArmored()}}save()}
+let msgTimer=0;
+function showMessage(t,d=1300){$('message').textContent=t;$('message').style.opacity=1;msgTimer=performance.now()+d}
+function hideOverlay(){ $('overlay').style.display='none';}
+function menu(title,body){$('overlay').style.display='flex';$('card').innerHTML=`<h1>${title}</h1>${body}`}
+function mainMenu(){state='menu';let s=load();if(s)maxUnlockedWave=Math.max(maxUnlockedWave,s.maxUnlockedWave||s.wave||1);menu('🥯 Колобок vs Zombies',`<p>Выживи во всех 30 волнах зомби!</p><button class="menuBtn" id="newGame">Новая игра</button><button class="menuBtn secondary" id="continue" ${s?'':'disabled'}>Продолжить</button><button class="menuBtn secondary" id="levelsMenu" ${s?'':'disabled'}>Выбор уровня</button><button class="menuBtn secondary" id="rulesMenu">Правила и управление</button><button class="menuBtn secondary" id="shopMenu">Магазин</button><p class="small">Прогресс сохраняется автоматически на этом устройстве.</p>`);$('newGame').onclick=startNew;$('continue').onclick=()=>{let x=load();if(x)applySave(x);hideOverlay()};$('levelsMenu').onclick=levelMenu;$('rulesMenu').onclick=rulesMenu;$('shopMenu').onclick=()=>{if(!player)player=fresh();shop(true)}}
+function rulesMenu(){menu('📖 Правила и управление',`<h2>Управление на ПК</h2><p>WASD — движение · мышь — прицеливание · ЛКМ — стрельба</p><p>R — перезарядка · G — граната · H — аптечка · T — коктейль Молотова</p><h2>Телефон</h2><p>Левый джойстик — движение, правый — направление прицеливания. Экранные кнопки — стрельба и действия.</p><h2>Правила</h2><p>Уничтожай зомби, проходи волны, зарабатывай монеты и покупай оружие, скины, магию и помощников. На 15-й и 30-й волнах ждут боссы.</p><button class="menuBtn secondary" id="rulesBack">Назад</button>`);$('rulesBack').onclick=mainMenu}
+function levelMenu(){let max=Math.min(30,Math.max(maxUnlockedWave,1));let body='<p>Выбери любую уже открытую волну.</p><div class="shopGrid">';for(let i=1;i<=30;i++){body+=`<button class="menuBtn ${i<=max?'':'secondary'}" data-level="${i}" ${i<=max?'':'disabled'}>${i<=max?'Волна '+i:'🔒 '+i}</button>`}body+='</div><button class="menuBtn secondary" id="levelsBack">Назад</button>';menu('🗺️ Выбор уровня',body);document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{let x=load();if(!x)return;applySave(x);startWave(Number(b.dataset.level));hideOverlay();updateHud()});$('levelsBack').onclick=mainMenu}
+function introSplash(){state='splash';const el=document.createElement('div');el.id='introSplash';el.style.cssText='position:fixed;inset:0;z-index:20;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-family:system-ui,Arial,sans-serif';el.innerHTML='<button id="skipIntro" aria-label="Пропустить заставку" style="position:absolute;right:max(18px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));width:44px;height:44px;border:1px solid #ffffff66;border-radius:12px;background:#ffffff18;color:white;font-size:25px">×</button><div id="introText" style="font-size:clamp(28px,7vw,54px);font-weight:900;letter-spacing:2px;opacity:0;transition:opacity .8s;text-shadow:0 0 22px #d6ad52">MEDAVIK STUDIOS</div>';document.body.appendChild(el);let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);el.remove();mainMenu()};$('skipIntro').onclick=finish;const textEl=el.querySelector('#introText');requestAnimationFrame(()=>textEl.style.opacity='1');let t1=setTimeout(()=>{textEl.style.opacity='0'},1900);let t2=setTimeout(()=>{textEl.textContent='КОЛОБОК vs ZOMBIES';textEl.style.fontSize='clamp(30px,8vw,64px)';textEl.style.color='#ffe08a';textEl.style.opacity='1'},2800);let t3=setTimeout(finish,5100)}
+function pauseMenu(){if(state!=='playing')return;state='paused';menu('Пауза',`<button class="menuBtn" id="resume">Продолжить</button><button class="menuBtn secondary" id="pauseShop">Магазин</button><button class="menuBtn secondary" id="toMenu">Главное меню</button>`);$('resume').onclick=()=>{state='playing';hideOverlay()};$('pauseShop').onclick=()=>shop(false);$('toMenu').onclick=()=>{save();mainMenu()}}
+function shop(fromMenu=false){let body=`<p>💰 Деньги: <b>${money}</b></p><h2>Оружие</h2><div class="shopGrid">`;
+for(const [id,w] of Object.entries(weapons)){let has=owned.includes(id);body+=`<div class="shopItem"><b>${w.name}</b>${w.desc}<br>Урон: ${w.damage} · Магазин: ${w.mag}<button data-buy="${id}" ${has?'disabled':''}>${has?'Куплено':w.price+' 💰'}</button>${has?`<button data-equip="${id}">${weapon===id?'Выбрано':'Выбрать'}</button>`:''}</div>`}
+body+=`</div><h2>Помощники</h2><div class="shopGrid"><div class="shopItem"><b>🤖 Робот-Колобок</b>Одноразовый помощник. 25 синих пуль, стреляет раз в 1,2 секунды, затем перезаряжает 1,4 секунды. Целится в ближайшего к Колобку зомби.<button data-robotbuy="1" ${robot?'disabled':''}>${robot?'Уже куплен':'Купить — 500 💰'}</button></div><div class="shopItem"><b>🛡️ Прочность робота: ур. ${robotUpgrade.hp}/3</b>Увеличивает максимальное здоровье робота на 30 за уровень.<button data-robotup="hp" ${!robot||robotUpgrade.hp>=3?'disabled':''}>Улучшить — ${[180,280,400][robotUpgrade.hp]||'MAX'} 💰</button><b>💥 Урон робота: ур. ${robotUpgrade.damage}/3</b>Увеличивает урон синих пуль на 5 за уровень.<button data-robotup="damage" ${!robot||robotUpgrade.damage>=3?'disabled':''}>Улучшить — ${[180,280,400][robotUpgrade.damage]||'MAX'} 💰</button></div></div>`;
+body+=`<h2>Магия</h2><div class="shopGrid">`;
+for(const [id,m] of Object.entries(magicData)){let has=magicOwned.includes(id);body+=`<div class="shopItem"><b>✨ ${m.name}</b>${m.desc}<button data-magicbuy="${id}" ${has?'disabled':''}>${has?'Куплено':m.price+' 💰'}</button>${has?`<button data-magicuse="${id}">${magicEquipped===id?'Выбрано':'Выбрать'}</button>`:''}</div>`}
+body+=`</div><h2>Скины Колобка</h2><div class="shopGrid">`;for(const [id,k] of Object.entries(skinData)){let has=ownedSkins.includes(id);body+=`<div class="shopItem"><b>${k.name}</b>${k.desc}<button data-skinbuy="${id}" ${has?'disabled':''}>${has?'Открыт':k.price+' 💰'}</button>${has?`<button data-skinuse="${id}">${skin===id?'Выбран':'Выбрать'}</button>`:''}</div>`}body+=`</div><h2>Амуниция</h2><div class="shopGrid"><div class="shopItem"><b>Шлем</b>+25 к максимальному здоровью (один раз).<button data-item="helmet">250 💰</button></div><div class="shopItem"><b>Аптечка</b>Восстанавливает 35 здоровья. Максимум 5.<button data-item="med">100 💰</button></div><div class="shopItem"><b>Бронежилет</b>+60 единиц отдельной брони.<button data-item="armor">180 💰</button></div><div class="shopItem"><b>Гранаты</b>Урон по группе зомби вокруг взрыва.<button data-item="grenade">120 💰</button></div><div class="shopItem"><b>Коктейль Молотова</b>Создаёт игровую зону огня на несколько секунд.<button data-item="molotov">150 💰</button></div></div><button class="menuBtn secondary" id="shopBack">${fromMenu?'Назад':'Вернуться в игру'}</button>`;
+menu('🛒 Магазин',body);
+document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{let id=b.dataset.buy,w=weapons[id];if(money>=w.price&&!owned.includes(id)){money-=w.price;owned.push(id);weapon=id;ammo=w.mag;save();shop(fromMenu)}});
+document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>{weapon=b.dataset.equip;ammo=weapons[weapon].mag;reloading=false;save();shop(fromMenu)});
+document.querySelectorAll('[data-robotbuy]').forEach(b=>b.onclick=()=>{if(!robot&&money>=500){money-=500;robot={x:player.x-42,y:player.y+35,r:13,hp:70+robotUpgrade.hp*30,maxHp:70+robotUpgrade.hp*30,ammo:25,shot:0,reload:0};save();shop(fromMenu)}});
+document.querySelectorAll('[data-robotup]').forEach(b=>b.onclick=()=>{let k=b.dataset.robotup,c=[180,280,400][robotUpgrade[k]];if(robot&&robotUpgrade[k]<3&&money>=c){money-=c;robotUpgrade[k]++;if(k==='hp'){robot.maxHp+=30;robot.hp+=30}save();shop(fromMenu)}});
+document.querySelectorAll('[data-magicbuy]').forEach(b=>b.onclick=()=>{let id=b.dataset.magicbuy,m=magicData[id];if(money>=m.price&&!magicOwned.includes(id)){money-=m.price;magicOwned.push(id);save();shop(fromMenu)}});
+document.querySelectorAll('[data-magicuse]').forEach(b=>b.onclick=()=>{magicEquipped=b.dataset.magicuse;save();shop(fromMenu);updateHud()});
+document.querySelectorAll('[data-skinbuy]').forEach(b=>b.onclick=()=>{let id=b.dataset.skinbuy,k=skinData[id];if(money>=k.price&&!ownedSkins.includes(id)){money-=k.price;ownedSkins.push(id);save();shop(fromMenu)}});document.querySelectorAll('[data-skinuse]').forEach(b=>b.onclick=()=>{skin=b.dataset.skinuse;if(skin==='stone'){armorMax=Math.max(armorMax,35);armor=Math.max(armor,35)}save();shop(fromMenu)});
+document.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{let type=b.dataset.item,cost={helmet:250,med:100,armor:180,grenade:120,molotov:150}[type];if(money<cost)return;if(type==='med'&&medkits>=5)return;if(type==='helmet'&&player.maxHp>=150)return;money-=cost;if(type==='helmet'){player.helmet=true;player.maxHp+=25;player.hp=Math.min(player.maxHp,player.hp+25)}if(type==='med')medkits++;if(type==='armor'){armorMax+=60;armor+=60}if(type==='grenade')grenadeCount++;if(type==='molotov')molotovCount++;save();shop(fromMenu)});
+$('shopBack').onclick=()=>{if(fromMenu)mainMenu();else{state='playing';hideOverlay();save()}}
+}
+function spawnBoss(){let a=Math.random()*6.28,dist=Math.max(W,H)*.65+100;let finalBoss=wave===30;let hp=(34+wave*15)*8.2*(finalBoss?1.8:1);boss={x:player.x+Math.cos(a)*dist,y:player.y+Math.sin(a)*dist,r:finalBoss?58:51,hp,maxHp:hp,speed:finalBoss?58:38,shot:finalBoss?999:10,hit:0,finalBoss};}
+function spawnShooter(){let a=Math.random()*Math.PI*2,dist=Math.max(W,H)*.62+70,x=player.x+Math.cos(a)*dist,y=player.y+Math.sin(a)*dist,hp=34+wave*15;zombies.push({x,y,r:19,hp,maxHp:hp,speed:0,hit:0,phase:Math.random()*6.28,variant:.8,shooter:true,shot:1.4})}
+function spawnArmored(){let a=Math.random()*Math.PI*2,dist=Math.max(W,H)*.65+60,x=player.x+Math.cos(a)*dist,y=player.y+Math.sin(a)*dist,hp=(34+wave*15)*2.5;zombies.push({x,y,r:22,hp,maxHp:hp,speed:25+wave*1.6,hit:0,phase:Math.random()*6.28,variant:.3,shooter:false,armored:true})}
+function spawnZombie(){let a=Math.random()*Math.PI*2,dist=Math.max(W,H)*.65+60,x=player.x+Math.cos(a)*dist,y=player.y+Math.sin(a)*dist;let hp=34+wave*15;zombies.push({x,y,r:17+Math.min(wave,6)*.5,hp,maxHp:hp,speed:30+wave*2.7,hit:0,phase:Math.random()*6.28,variant:Math.random(),shooter:false})}
+function fire(){if(state!=='playing'||reloading)return;let w=weapons[weapon],now=performance.now();let fireRate=now<rapidUntil?w.rate*.32:w.rate;if(now-lastShot<fireRate)return;if(ammo<=0){reload();return}lastShot=now;recoil=.12;playTone(weapon==='shotgun'?85:weapon==='smg'?170:weapon==='laser'?520:240,.07,weapon==='laser'?'sawtooth':'square');ammo--;for(let i=0;i<w.shots;i++){let a=aimAngle+(Math.random()-.5)*w.spread;bullets.push({x:player.x+Math.cos(a)*25,y:player.y+Math.sin(a)*25,vx:Math.cos(a)*560,vy:Math.sin(a)*560,life:1.1,damage:w.damage,color:weapon==='laser'?'#65eaff':'#ffd96a'})}updateHud()}
+function reload(){if(reloading||ammo===weapons[weapon].mag)return;reloading=true;setTimeout(()=>{if(state==='playing'||state==='paused'){ammo=weapons[weapon].mag;reloading=false;updateHud()}else{reloading=false}},weapons[weapon].reload||(weapon==='shotgun'?1250:950))}
+function throwGrenade(){playTone(70,.2,'triangle');if(state!=='playing'||grenadeCount<=0)return;grenadeCount--;let a=aimAngle;grenades.push({x:player.x+Math.cos(a)*30,y:player.y+Math.sin(a)*30,vx:Math.cos(a)*230,vy:Math.sin(a)*230,t:0.65});updateHud()}
+function throwMolotov(){if(state!=='playing'||molotovCount<=0)return;molotovCount--;let a=aimAngle;grenades.push({x:player.x+Math.cos(a)*30,y:player.y+Math.sin(a)*30,vx:Math.cos(a)*190,vy:Math.sin(a)*190,t:.8,molotov:true});updateHud();save()}
+function useMed(){if(state!=='playing'||medkits<=0||player.hp>=player.maxHp)return;medkits--;player.hp=Math.min(player.maxHp,player.hp+35);updateHud();save()}
+
+function activateMagic(){if(state!=='playing'||!magicEquipped||magicCooldown>0)return;let id=magicEquipped;if(id==='storm'){magicDuration=1.5;magicCooldown=10;showMessage('МАГИЧЕСКИЙ ШКВАЛ!',900)}else if(id==='charge'){let a=aimAngle;bullets.push({x:player.x+Math.cos(a)*25,y:player.y+Math.sin(a)*25,vx:Math.cos(a)*390,vy:Math.sin(a)*390,life:2.2,damage:180,r:34,color:'#55dfff',big:true});magicCooldown=8;showMessage('БОЛЬШОЙ ЗАРЯД!',900)}else if(id==='rapid'){rapidUntil=performance.now()+3000;magicCooldown=6;showMessage('УСКОРЕННАЯ СТРЕЛЬБА!',900)}updateHud()}
+function updateRobot(dt){if(!robot)return;let dx=player.x-robot.x,dy=player.y-robot.y,d=Math.hypot(dx,dy)||1;if(d>48){robot.x+=dx/d*145*dt;robot.y+=dy/d*145*dt}if(robot.reload>0){robot.reload-=dt;if(robot.reload<=0){robot.ammo=25;robot.reload=0}}if(robot.ammo<=0&&robot.reload<=0)robot.reload=1.4;if(robot.reload>0)return;robot.shot-=dt;if(robot.shot>0)return;let target=null,best=Infinity;for(const z of zombies){let q=Math.hypot(z.x-player.x,z.y-player.y);if(q<best){best=q;target=z}}if(target){let a=Math.atan2(target.y-robot.y,target.x-robot.x);bullets.push({x:robot.x+Math.cos(a)*15,y:robot.y+Math.sin(a)*15,vx:Math.cos(a)*500,vy:Math.sin(a)*500,life:1.4,damage:12+robotUpgrade.damage*5,color:'#48aaff',robotShot:true});robot.ammo--;robot.shot=1.2;playTone(420,.045,'triangle');if(robot.ammo===0)robot.reload=1.4}}
+function drawRobot(){if(!robot)return;let p=screenPos(robot);ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#f0c84d';ctx.beginPath();ctx.arc(0,0,robot.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#314d78';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#258bdf';ctx.fillRect(-8,-6,16,12);ctx.fillStyle='#b8edff';ctx.fillRect(-5,-3,10,2);ctx.fillStyle='#e6c45b';ctx.beginPath();ctx.arc(-14,4,5,0,7);ctx.arc(14,4,5,0,7);ctx.fill();ctx.fillStyle='#10202a';ctx.fillRect(-18,-23,36,4);ctx.fillStyle='#42baff';ctx.fillRect(-18,-23,36*Math.max(0,robot.hp/robot.maxHp),4);ctx.fillStyle='#9edfff';ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText(robot.ammo+'/25',0,29);ctx.restore()}
+
+function damagePlayer(d){scaredUntil=performance.now()+450;let rem=d;if(armor>0){let take=Math.min(armor,rem);armor-=take;rem-=take}player.hp-=rem;if(player.hp<=0){player.hp=0;state='gameover';save();menu('Игра окончена',`<p>Ты дошёл до волны ${wave} из 30.</p><p>☠️ Уничтожено зомби: ${kills} · 💰 ${money}</p><button class="menuBtn" id="again">Начать заново</button><button class="menuBtn secondary" id="gameMenu">Главное меню</button>`);$('again').onclick=startNew;$('gameMenu').onclick=mainMenu}updateHud()}
+function updateHud(){$('hp').textContent=Math.ceil(player?.hp||0);$('armor').textContent=Math.ceil(armor);$('wave').textContent=wave+'/30';$('money').textContent=money;$('kills').textContent=kills;$('ammo').textContent='🔫 '+ammo+' / '+weapons[weapon].mag;$('grenCount').textContent=grenadeCount;$('molotovCount').textContent=molotovCount;$('molotov').style.display=molotovCount>0?'block':'none';$('medCount').textContent=medkits;$('magic').style.display=magicEquipped?'block':'none';$('magic').innerHTML='✨<br>'+(magicCooldown>0?magicCooldown.toFixed(1)+'с':'МАГИЯ')}
+function joystick(el,cb){let active=null,v={x:0,y:0};const nub=el.querySelector('.nub');function set(e){let r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.34,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}v={x:dx/max,y:dy/max};nub.style.transform=`translate(${dx}px,${dy}px)`;cb(v)}el.addEventListener('pointerdown',e=>{active=e.pointerId;el.setPointerCapture(active);set(e)});el.addEventListener('pointermove',e=>{if(e.pointerId===active)set(e)});function end(e){if(e.pointerId!==active)return;active=null;v={x:0,y:0};nub.style.transform='';cb(v)}el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);return()=>v}
+let move={x:0,y:0},aim={x:0,y:0},fireHeld=false;
+joystick($('moveStick'),v=>move=v);
+joystick($('aimStick'),v=>{aim=v;if(Math.hypot(v.x,v.y)>.15)aimAngle=Math.atan2(v.y,v.x)});
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();fire();fireHeld=true});
+$('fire').addEventListener('pointerup',()=>fireHeld=false);
+$('fire').addEventListener('pointercancel',()=>fireHeld=false);
+
+// Мышь: курсор задаёт направление, удержание ЛКМ — непрерывная стрельба.
+canvas.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse'){
+  const rect=canvas.getBoundingClientRect();
+  aimAngle=Math.atan2(e.clientY-rect.top-H/2,e.clientX-rect.left-W/2);
+ }
+});
+canvas.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button===0&&state==='playing'){
+  e.preventDefault();fireHeld=true;fire();
+ }
+});
+addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)fireHeld=false});
+addEventListener('blur',()=>{fireHeld=false;keys={};move={x:0,y:0}});
+$('molotov').onclick=throwMolotov;$('magic').onclick=activateMagic;$('soundToggle').onclick=()=>{soundOn=!soundOn;$('soundToggle').textContent=soundOn?'🔊 Звук':'🔇 Без звука'};$('reload').onclick=reload;$('grenade').onclick=throwGrenade;$('medkit').onclick=useMed;$('pause').onclick=pauseMenu;
+let keys={};
+const blockedKeys=[' ','arrowup','arrowdown','arrowleft','arrowright'];
+addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(blockedKeys.includes(k))e.preventDefault();
+ if(!e.repeat){
+  if(k==='r')reload();
+  if(k==='g')throwGrenade();
+  if(k==='h')useMed();
+  if(k==='t')throwMolotov();
+  if(k==='escape')pauseMenu();
+ }
+ keys[k]=true;
+});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+
+function drawWorld(){ctx.fillStyle='#20372b';ctx.fillRect(0,0,W,H);let ox=W/2-player.x%100,oy=H/2-player.y%100;ctx.strokeStyle='#ffffff0b';ctx.lineWidth=1;for(let x=ox%100;x<W;x+=100){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=oy%100;y<H;y+=100){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+for(let i=0;i<35;i++){let x=((i*173-player.x*.25)% (W+80)+W+80)%(W+80),y=((i*97-player.y*.25)%(H+80)+H+80)%(H+80);ctx.fillStyle=i%3?'#314b35':'#526044';ctx.globalAlpha=.35;ctx.beginPath();ctx.ellipse(x,y,8+(i%5),4+(i%3),i,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1}
+function screenPos(o){return {x:W/2+(o.x-player.x),y:H/2+(o.y-player.y)}}
+function riverX(y){return 520+175*Math.sin(y/520)+72*Math.sin(y/205)}
+function bridgeAt(y){let k=Math.round(y/1850);return Math.abs(y-k*1850)<34}
+function onWater(x,y){return Math.abs(x-riverX(y))<112&&!bridgeAt(y)}
+function drawMapFeatures(){let top=player.y-H/2-160,bottom=player.y+H/2+160;ctx.save();ctx.beginPath();for(let y=top;y<=bottom;y+=18){let x=riverX(y),p=screenPos({x,y});if(y===top)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}for(let y=bottom;y>=top;y-=18){let x=riverX(y)+220,p=screenPos({x,y});ctx.lineTo(p.x,p.y)}ctx.closePath();ctx.fillStyle='#276c42';ctx.fill();ctx.beginPath();for(let y=top;y<=bottom;y+=18){let p=screenPos({x:riverX(y)-104,y});if(y===top)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}for(let y=bottom;y>=top;y-=18){let p=screenPos({x:riverX(y)+104,y});ctx.lineTo(p.x,p.y)}ctx.closePath();ctx.fillStyle='#2384b4';ctx.fill();ctx.beginPath();for(let y=top;y<=bottom;y+=18){let p=screenPos({x:riverX(y)-88,y});if(y===top)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}for(let y=bottom;y>=top;y-=18){let p=screenPos({x:riverX(y)+88,y});ctx.lineTo(p.x,p.y)}ctx.closePath();ctx.fillStyle='#43b5d7';ctx.fill();ctx.strokeStyle='#a1e5ed';ctx.lineWidth=2;ctx.globalAlpha=.35;for(let y=top+80;y<bottom;y+=125){let p=screenPos({x:riverX(y),y});ctx.beginPath();ctx.moveTo(p.x-42,p.y);ctx.quadraticCurveTo(p.x,p.y-7,p.x+42,p.y);ctx.stroke()}ctx.globalAlpha=1;
+let first=Math.floor(top/1850)-1,last=Math.ceil(bottom/1850)+1;for(let k=first;k<=last;k++){let y=k*1850,x=riverX(y),p=screenPos({x,y});ctx.fillStyle='#6b5231';ctx.fillRect(p.x-135,p.y-20,270,40);ctx.fillStyle='#bba06a';ctx.fillRect(p.x-135,p.y-15,270,30);ctx.strokeStyle='#49371f';ctx.lineWidth=4;for(let i=-1;i<=1;i+=2){ctx.beginPath();ctx.moveTo(p.x-125,p.y+i*18);ctx.lineTo(p.x+125,p.y+i*18);ctx.stroke()}}
+// Кусты и камни на берегах, с фиксированными позициями вдоль реки
+for(let k=Math.floor(top/230)-1;k<=Math.ceil(bottom/230)+1;k++){let y=k*230+Math.sin(k*2)*45;for(let side of [-1,1]){let x=riverX(y)+side*(145+(k%3)*22),p=screenPos({x,y});if(p.x>-50&&p.x<W+50){ctx.fillStyle=k%2?'#385d35':'#526b3d';ctx.beginPath();ctx.arc(p.x,p.y,12+(Math.abs(k)%3)*3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#71806a';ctx.beginPath();ctx.ellipse(p.x+side*22,p.y+18,10,7,k,0,Math.PI*2);ctx.fill()}}}ctx.restore()}
+function drawBoss(){let p=screenPos(boss);ctx.save();ctx.translate(p.x,p.y);let g=ctx.createRadialGradient(-15,-18,5,0,0,boss.r+8);g.addColorStop(0,'#b7b2a1');g.addColorStop(.55,'#64735a');g.addColorStop(1,'#202d2a');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,boss.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#1a201e';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#ff3e32';ctx.beginPath();ctx.arc(-17,-9,7,0,7);ctx.arc(17,-9,7,0,7);ctx.fill();if(boss.finalBoss){ctx.save();ctx.rotate(-.55);ctx.fillStyle='#6b7177';ctx.fillRect(34,-5,9,66);ctx.fillStyle='#d9e2e8';ctx.fillRect(36,-5,5,55);ctx.fillStyle='#704a2a';ctx.fillRect(28,45,22,7);ctx.restore()}ctx.fillStyle='#1b1715';ctx.fillRect(-18,17,36,9);ctx.fillStyle='#ffdf75';ctx.fillRect(-boss.r,-boss.r-16,boss.r*2,7);ctx.fillStyle='#e44738';ctx.fillRect(-boss.r,-boss.r-16,boss.r*2*Math.max(0,boss.hp/boss.maxHp),7);ctx.restore()}
+function playTone(freq=220,duration=.08,type='square'){if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.035,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}}
+function drawPlayer(){ctx.save();ctx.translate(W/2,H/2);let kick=recoil>0?recoil*12:0;ctx.rotate(aimAngle);ctx.fillStyle='#d2a14b';ctx.beginPath();ctx.arc(2,10,6,0,7);ctx.arc(2,-10,6,0,7);ctx.fill();ctx.fillStyle='#343b40';ctx.fillRect(8-kick,-5,30,10);ctx.fillStyle=weapon==='laser'?'#54eaff':'#8c9699';ctx.fillRect(25-kick,-3,16,6);ctx.fillStyle='#343b40';ctx.fillRect(13-kick,3,8,11);ctx.restore();ctx.save();ctx.translate(W/2,H/2);let col=skinData[skin]?.color||'#e8b94d';let g=ctx.createRadialGradient(-7,-9,3,0,0,24);g.addColorStop(0,'#fff2a5');g.addColorStop(.55,col);g.addColorStop(1,'#a86d24');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#75471c';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#2c241b';ctx.beginPath();ctx.arc(-6,-5,2.4,0,7);ctx.arc(6,-5,2.4,0,7);ctx.fill();ctx.strokeStyle='#70401d';ctx.lineWidth=2.3;ctx.beginPath();if(performance.now()<scaredUntil){ctx.arc(0,9,4,Math.PI,0);ctx.fillStyle='#2b2017';ctx.beginPath();ctx.ellipse(0,8,3.3,4.2,0,0,7);ctx.fill()}else{ctx.arc(0,1,7,.18,Math.PI-.18);ctx.stroke()}if(player.helmet){ctx.fillStyle='#b9c5cb';ctx.beginPath();ctx.arc(0,-5,20,Math.PI,Math.PI*2);ctx.lineTo(20,-5);ctx.lineTo(-20,-5);ctx.fill();ctx.strokeStyle='#52616b';ctx.stroke()}ctx.restore();recoil=Math.max(0,recoil-.012)}
+function drawZombie(z){let p=screenPos(z);ctx.save();ctx.translate(p.x,p.y);let pulse=Math.sin(performance.now()/180+z.phase)*1.3;ctx.translate(0,pulse);let g=ctx.createRadialGradient(-5,-7,2,0,0,z.r+5);g.addColorStop(0,z.variant>.5?'#b4d18a':'#a2bd82');g.addColorStop(.65,'#587a50');g.addColorStop(1,'#263f35');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,1,z.r*.82,z.r,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=z.armored?'#b8c5ce':'#182a22';ctx.lineWidth=z.armored?5:2;ctx.stroke();if(z.armored){ctx.fillStyle='#697b89';ctx.fillRect(-z.r-3,-z.r*.4,z.r*2+6,10);ctx.strokeStyle='#d4e0e5';ctx.lineWidth=2;ctx.strokeRect(-z.r-3,-z.r*.4,z.r*2+6,10)}ctx.fillStyle='#263026';ctx.beginPath();ctx.arc(-6,-4,2.5,0,7);ctx.arc(6,-4,2.5,0,7);ctx.fill();ctx.strokeStyle='#30251d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-5,7);ctx.lineTo(5,8);ctx.stroke();if(z.shooter){ctx.fillStyle='#384c57';ctx.fillRect(-z.r-4,2,12,7);ctx.fillStyle='#ffb05a';ctx.beginPath();ctx.arc(z.r+4,4,3,0,7);ctx.fill()}ctx.strokeStyle='#b6c69a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-z.r*.8,4);ctx.lineTo(-z.r-5,13);ctx.moveTo(z.r*.8,4);ctx.lineTo(z.r+6,10);ctx.stroke();ctx.fillStyle='#d9ded0';ctx.fillRect(-z.r*.45,-z.r-7,z.r*.9,4);ctx.fillStyle='#d34b3f';ctx.fillRect(-z.r*.45,-z.r-7,z.r*.9*Math.max(0,z.hp/z.maxHp),4);ctx.restore()}
+function draw(){ctx.save();if(shake>0){let q=shake;ctx.translate((Math.random()-.5)*q,(Math.random()-.5)*q);shake=Math.max(0,shake-.7)}drawWorld();drawMapFeatures();zombies.forEach(drawZombie);if(robot)drawRobot();if(boss)drawBoss();enemyProjectiles.forEach(q=>{let p=screenPos(q);ctx.fillStyle='#ff9b4a';ctx.shadowColor='#ff6a30';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fill();ctx.shadowBlur=0});bossProjectiles.forEach(q=>{let p=screenPos(q);ctx.fillStyle='#ff4b32';ctx.shadowColor='#ff8b38';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(p.x,p.y,q.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0});bullets.forEach(b=>{let p=screenPos(b);ctx.fillStyle=b.color||'#ffd96a';ctx.shadowColor=b.color||'#ffd96a';ctx.shadowBlur=b.big?20:8;ctx.beginPath();ctx.arc(p.x,p.y,b.big?b.r||19:b.robotShot?5:weapon==='laser'?5:4,0,7);ctx.fill();ctx.shadowBlur=0});fireZones.forEach(f=>{let p=screenPos(f);ctx.globalAlpha=Math.max(.15,f.life/5);ctx.fillStyle='#ff762b';ctx.beginPath();ctx.arc(p.x,p.y,f.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});grenades.forEach(g=>{let p=screenPos(g);ctx.fillStyle=g.molotov?'#c65b25':'#526c37';ctx.beginPath();ctx.arc(p.x,p.y,7,0,7);ctx.fill()});particles.forEach(p=>{let s=screenPos(p);ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(s.x,s.y,p.r,0,7);ctx.fill();ctx.globalAlpha=1});drawPlayer();ctx.restore()}
+let last=performance.now();
+function loop(now){let dt=Math.min((now-last)/1000,.04);last=now;if(state==='playing'){let kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let mx=move.x+kx,my=move.y+ky,len=Math.hypot(mx,my);if(len>1){mx/=len;my/=len}let slow=onWater(player.x,player.y)?0.55:1,skinSlow=skin==='stone'?0.9:1;player.x+=mx*190*dt*slow*skinSlow;player.y+=my*190*dt*slow*skinSlow;
+if(Math.hypot(aim.x,aim.y)<.15&&zombies.length===0){}if(fireHeld)fire();
+if(spawnLeft>0){spawnTimer-=dt;if(spawnTimer<=0){spawnZombie();spawnLeft--;spawnTimer=Math.max(.35,1.15-wave*.055)}} 
+zombies.forEach(z=>{if(z.slow>0){z.slow-=dt;return}let dx=player.x-z.x,dy=player.y-z.y,d=Math.hypot(dx,dy)||1;if(z.shooter){z.shot-=dt;if(z.shot<=0){let a=Math.atan2(dy,dx);enemyProjectiles.push({x:z.x,y:z.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,r:7,life:5});z.shot=1.4}return}z.x+=dx/d*z.speed*dt;z.y+=dy/d*z.speed*dt;if(robot&&Math.hypot(z.x-robot.x,z.y-robot.y)<z.r+robot.r){z.robotHit=(z.robotHit||0)-dt;if(z.robotHit<=0){robot.hp-=7;z.robotHit=.9;if(robot.hp<=0){robot=null;robotUpgrade={hp:0,damage:0};showMessage('РОБОТ УНИЧТОЖЕН!',1300);save()}}}if(d<z.r+player.r){z.hit-=dt;if(z.hit<=0){if(skin==='ice')z.slow=2.3;if(skin==='fire')z.hp-=12;damagePlayer(8+wave*.7);z.hit=.8}}});
+if(boss){let dx=player.x-boss.x,dy=player.y-boss.y,d=Math.hypot(dx,dy)||1;boss.x+=dx/d*boss.speed*dt;boss.y+=dy/d*boss.speed*dt;boss.shot-=dt;if(boss.shot<=0){bossProjectiles.push({x:boss.x,y:boss.y,vx:0,vy:0,r:11,life:8});boss.shot=10;playTone(110,.22,'sawtooth')}if(d<boss.r+player.r+(boss.finalBoss?22:0)){boss.hit-=dt;if(boss.hit<=0){damagePlayer(boss.finalBoss?24:18);boss.hit=boss.finalBoss?.75:1}}}
+if(magicDuration>0){magicDuration-=dt;stormTimer=(stormTimer||0)-dt;if(stormTimer<=0){for(let a=0;a<Math.PI*2;a+=Math.PI/8)bullets.push({x:player.x,y:player.y,vx:Math.cos(a)*430,vy:Math.sin(a)*430,life:.8,damage:22,color:'#b58aff'});stormTimer=.18}}else stormTimer=0;updateRobot(dt);if(magicCooldown>0)magicCooldown=Math.max(0,magicCooldown-dt);if(recoil>0)recoil=Math.max(0,recoil-dt);
+bullets.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;for(let z of zombies){if(z.hp>0&&Math.hypot(z.x-b.x,z.y-b.y)<z.r+(b.big?b.r:5)){z.hp-=b.damage;b.life=0;for(let i=0;i<4;i++)particles.push({x:b.x,y:b.y,life:.25,r:2+Math.random()*2,color:b.robotShot?'#55bfff':b.color||'#8cae67'});break}}if(boss&&b.life>0&&Math.hypot(boss.x-b.x,boss.y-b.y)<boss.r+(b.big?b.r:5)){boss.hp-=b.damage;b.life=0;for(let i=0;i<5;i++)particles.push({x:b.x,y:b.y,life:.3,r:3,color:'#ffb34e'});if(boss.hp<=0){boss=null;bossProjectiles=[];kills+=1;money+=500;showMessage('БОСС ПОБЕЖДЁН! +500 💰',2500);save()}}});
+bullets=bullets.filter(b=>b.life>0);enemyProjectiles.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(robot&&Math.hypot(robot.x-q.x,robot.y-q.y)<robot.r+q.r){robot.hp-=8;q.life=0}else if(Math.hypot(player.x-q.x,player.y-q.y)<player.r+q.r){damagePlayer(11);q.life=0}});enemyProjectiles=enemyProjectiles.filter(q=>q.life>0);if(robot&&robot.hp<=0){robot=null;robotUpgrade={hp:0,damage:0};showMessage('РОБОТ УНИЧТОЖЕН!',1300);save()}bossProjectiles.forEach(q=>{let dx=player.x-q.x,dy=player.y-q.y,d=Math.hypot(dx,dy)||1;q.vx=q.vx*.90+dx/d*115*.10+Math.sin(performance.now()/95+q.x*.02)*15;q.vy=q.vy*.90+dy/d*115*.10+Math.cos(performance.now()/105+q.y*.02)*15;q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(d<player.r+q.r){damagePlayer(15);q.life=0}});bossProjectiles=bossProjectiles.filter(q=>q.life>0);let dead=zombies.filter(z=>z.hp<=0);dead.forEach(z=>{kills++;money+=8+Math.floor(wave*1.5);for(let i=0;i<9;i++)particles.push({x:z.x,y:z.y,life:.5+Math.random()*.3,r:2+Math.random()*3,color:'#71945b'})});zombies=zombies.filter(z=>z.hp>0);
+grenades.forEach(g=>{g.x+=g.vx*dt;g.y+=g.vy*dt;g.vx*=.97;g.vy*=.97;g.t-=dt;if(g.t<=0){if(g.molotov){fireZones.push({x:g.x,y:g.y,r:105,life:5,tick:0});for(let i=0;i<18;i++)particles.push({x:g.x+(Math.random()-.5)*100,y:g.y+(Math.random()-.5)*100,life:.6+Math.random()*.5,r:4+Math.random()*5,color:'#ff762b'});playTone(95,.25,'sawtooth')}else{shake=Math.max(shake,7);zombies.forEach(z=>{let d=Math.hypot(z.x-g.x,z.y-g.y);if(d<145)z.hp-=Math.round(95*(1-d/180))});for(let i=0;i<30;i++)particles.push({x:g.x,y:g.y,life:.4+Math.random()*.4,r:3+Math.random()*5,color:'#ffb34e'});playTone(55,.35,'sawtooth')}g.dead=true}});grenades=grenades.filter(g=>!g.dead);fireZones.forEach(f=>{f.life-=dt;f.tick-=dt;if(f.tick<=0){zombies.forEach(z=>{if(Math.hypot(z.x-f.x,z.y-f.y)<f.r+z.r)z.hp-=13});f.tick=.45}});fireZones=fireZones.filter(f=>f.life>0);
+particles.forEach(p=>p.life-=dt);particles=particles.filter(p=>p.life>0);
+if(wave===15&&boss&&boss.hp<boss.maxHp*.25&&!boss.added){boss.added=true;for(let i=0;i<10;i++)spawnZombie();showMessage('БОСС ЗОВЁТ ПОДКРЕПЛЕНИЕ!',2200)}
+if(wave===30&&boss&&boss.hp<boss.maxHp*.25&&!boss.added){boss.added=true;for(let i=0;i<10;i++)spawnZombie();for(let i=0;i<2;i++)spawnArmored();for(let i=0;i<3;i++)spawnShooter();showMessage('ФИНАЛЬНЫЙ БОСС ЗОВЁТ ПОДКРЕПЛЕНИЕ!',2600)}
+if(spawnLeft===0&&zombies.length===0&&!boss){if(!intermission){intermission=2.2;money+=75+wave*15;showMessage('ВОЛНА ПРОЙДЕНА! +'+(75+wave*15)+' 💰',1800);save()}else{intermission-=dt;if(intermission<=0){if(wave>=30){state='victory';save();menu('🏆 Победа!',`<p>Ты отбился от всех 30 волн!</p><p>☠️ Уничтожено зомби: ${kills} · 💰 ${money}</p><button class="menuBtn" id="victoryMenu">В меню</button>`);$('victoryMenu').onclick=mainMenu}else startWave(wave+1)}}}
+updateHud();if(now>msgTimer)$('message').style.opacity=0;
+}draw();requestAnimationFrame(loop)}
+try{if(!localStorage.getItem(saveKey)){let old=localStorage.getItem('kolobokZombieSave_v5')||localStorage.getItem('kolobokZombieSave_v4')||localStorage.getItem('kolobokZombieSave_v3')||localStorage.getItem('kolobokZombieSave_v2');if(old)localStorage.setItem(saveKey,old)}}catch(e){}setInterval(()=>{if(state==='playing')save()},5000);addEventListener('pagehide',()=>{if(state==='playing')save()});player=fresh();updateHud();introSplash();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
